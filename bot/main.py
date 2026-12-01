@@ -86,11 +86,12 @@ class MensaBot:
         if self._config.bot.gemini_api_key:
             self._dieter = DieterBot(
                 api_key=self._config.bot.gemini_api_key,
-                model=self._config.bot.gemini_model,
+                models=self._config.bot.gemini_models,
                 session=self._http,
+                discover_models=self._config.bot.gemini_discover_models,
             )
-            log.info("DIETER aktiviert (Trigger: %s, Modell: %s).",
-                     self._config.bot.dieter_trigger, self._config.bot.gemini_model)
+            log.info("DIETER aktiviert (Trigger: %s, Modelle: %s).",
+                     self._config.bot.dieter_trigger, ", ".join(self._dieter.models))
 
         # Ensure all configured mensas exist in the DB.
         for m in self._config.mensas:

@@ -7,6 +7,8 @@ from dataclasses import dataclass, field
 from typing import Optional
 import yaml
 
+from .dieter import DEFAULT_MODELS
+
 
 @dataclass
 class MensaConfig:
@@ -50,7 +52,9 @@ class BotConfig:
     daily_message_enabled: bool = False
     daily_message_time: str = "10:30"
     gemini_api_key: Optional[str] = None
-    gemini_model: str = "gemini-3.6-flash"
+    # Tried in order; DIETER falls back to further models discovered via the API.
+    gemini_models: list[str] = field(default_factory=lambda: list(DEFAULT_MODELS))
+    gemini_discover_models: bool = True
     dieter_trigger: str = "@DIETER"
 
 
@@ -60,6 +64,16 @@ class Config:
     bot: BotConfig
     meal_times: MealTimesConfig
     mensas: list[MensaConfig]
+
+
+def _gemini_models(bot: dict) -> list[str]:
+    """`gemini_models` list; the older single `gemini_model` key is still accepted."""
+    models = bot.get("gemini_models") or list(DEFAULT_MODELS)
+    if isinstance(models, str):
+        models = [models]
+    if bot.get("gemini_model"):
+        models = [bot["gemini_model"], *models]
+    return list(dict.fromkeys(models))
 
 
 def load_config(path: str) -> Config:
@@ -97,7 +111,8 @@ def load_config(path: str) -> Config:
         daily_message_enabled=b.get("daily_message_enabled", False),
         daily_message_time=b.get("daily_message_time", "10:30"),
         gemini_api_key=b.get("gemini_api_key") or os.environ.get("GEMINI_API_KEY"),
-        gemini_model=b.get("gemini_model", "gemini-3.6-flash"),
+        gemini_models=_gemini_models(b),
+        gemini_discover_models=b.get("gemini_discover_models", True),
         dieter_trigger=b.get("dieter_trigger", "@DIETER"),
     )
 
