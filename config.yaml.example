@@ -34,7 +34,11 @@ bot:
   # Get a free API key at https://aistudio.google.com/
   # Can also be set via the GEMINI_API_KEY environment variable.
   # gemini_api_key: "AIza..."
-  # gemini_model: "gemini-3.6-flash"
+  # Models tried in order. The "-latest" aliases follow Google's model updates.
+  # If a model is overloaded, rate limited or retired, DIETER falls back to the
+  # next one, then to other Flash models the API currently offers.
+  # gemini_models: ["gemini-flash-latest", "gemini-flash-lite-latest"]
+  # gemini_discover_models: true
   # dieter_trigger: "@DIETER"
 
 meal_times:
